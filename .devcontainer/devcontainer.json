@@ -1,0 +1,22 @@
+{
+    "name": "GICI-LIB UBUNTU22",
+    "build": {
+        "dockerfile": "../Dockerfile_ubuntu22",
+        "context": ".."
+    },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "workspaceFolder": "/workspace",
+    "runArgs": ["--network=host"
+    //"--device=/dev/ttyUSB0", 
+    //"--device=/dev/video0",
+    //"--device=/dev/ttyACM0"
+                ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-vscode.cmake-tools"
+            ]
+        }
+    }
+}

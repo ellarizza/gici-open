@@ -1,0 +1,124 @@
+# You can uncomment the node configuration to publish related topics and observe estimation results (Build GICI in ROS wrapper).
+stream:
+  streamers:
+  - streamer:
+      tag: str_gnss_rov
+      output_tags: [fmt_gnss_rov, fmt_gnss_eph]
+      type: file
+      path: /workspace/data/1223/gnss_rover1.ubx
+      #enable_time_tag: false
+  - streamer:
+      tag: str_imu
+      output_tags: [fmt_imu]
+      type: file
+      path: /workspace/data/1223/imu1.bin
+      loop_duration: 0.001
+  # - streamer:
+  #     tag: str_spp_solution_file
+  #     input_tags: [fmt_spp_solution_file]
+  #     type: file
+  #     path: /workspace/output/1223_spp.txt
+  #     enable_time_tag: false
+  - streamer:
+      tag: str_lc_solution_file
+      input_tags: [fmt_tc_solution_file]
+      type: file
+      path: /workspace/output/1223_spp_tc.txt
+      enable_time_tag: false
+  
+  formators:
+    - formator:
+        io: input
+        tag: fmt_gnss_rov
+        type: gnss-raw
+        sub_type: ublox
+    - formator:
+        io: input
+        tag: fmt_gnss_eph
+        type: gnss-raw
+        sub_type: ublox
+    - formator:
+        io: input
+        tag: fmt_imu
+        type: imu-pack
+    # - formator:
+    #     io: output
+    #     tag: fmt_spp_solution_file
+    #     type: nmea
+    #     use_esa: false
+    #     use_esd: false
+    #     talked_id: GP
+    - formator:
+        io: output
+        tag: fmt_tc_solution_file
+        type: nmea 
+        use_esa: false
+        use_esd: false
+        talker_id: GP
+  replay:
+    enable: true
+    speed: 1.0
+    start_offset: 0.0
+
+estimate:
+- estimator:
+    tag: est_spp_imu_tc
+    type: spp_imu_tc
+    input_tags: [fmt_gnss_rov, fmt_gnss_eph, fmt_imu]
+    fmt_gnss_rov_roles: [rover]
+    #str_gnss_ref_file_roles: [reference]
+    fmt_gnss_eph_roles: [ephemeris]
+    fmt_imu_roles: [major]
+    output_tags: [fmt_tc_solution_file]
+    output_align_tag: fmt_gnss_rov
+    output_downsample_rate: 50
+    compute_covariance: false
+    enable_input_align: true
+    input_align_latency: 1.0
+    spp_imu_tc_options:
+      max_window_length: 3
+    spp_options:
+    gnss_estimator_base_options:
+      gnss_common:
+        min_elevation: 12.0
+        min_SNR: [35.0, 30.0]
+      use_outlier_rejection: true
+      max_pesudorange_error: 10.0
+    imu_estimator_base_options:
+      imu_parameters:
+        a_max: 98.065
+        g_max: 7.854
+        sigma_bg: 0.01
+        sigma_ba: 3.0
+        sigma_g_c: 4.538e-05
+        sigma_a_c: 0.0011768
+        sigma_gw_c: 2.1e-5
+        sigma_aw_c: 8.4e-4
+        rate: 100.0
+      body_to_imu_rotation: [180.0, 0.0, 0.0]
+      body_to_imu_rotation_std: 5.0
+      car_motion: false
+      car_motion_min_velocity: 3.0
+      car_motion_max_anguler_velocity: 5.0
+    estimator_base_options:
+      max_iteration: 5
+      num_threads: 4
+      max_solver_time: 0.03
+      verbose_output: true
+      solver_type: dense_schur
+      trust_region_strategy_type: dogleg
+    gnss_imu_initializer_options:
+      max_iteration: 30
+      num_threads: 4
+      max_solver_time: 0.5
+      gnss_extrinsics: [0.0, 0.196, -0.065]
+      gnss_extrinsics_initial_std: [0.05, 0.05, 0.05]
+      time_window_length_slow_motion: 0.05
+      time_window_length_dynamic_motion: 0.5
+      min_acceleration: 0.1
+      
+logging:
+  enable: true
+  min_log_level: 0
+  log_to_stderr: false
+  file_directory: /workspace/logs/

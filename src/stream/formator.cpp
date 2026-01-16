@@ -1089,7 +1089,7 @@ int NmeaFormator::encodeESA(const Solution& solution, uint8_t* buf)
   rpy *= R2D;
 
   gtime_t time;
-  double ep[6];
+  double ep[6], pos[3], enuv[3];
   char *p=(char *)buf,*q,sum;
   
   if (sol.stat<=SOLQ_NONE) {
@@ -1100,9 +1100,11 @@ int NmeaFormator::encodeESA(const Solution& solution, uint8_t* buf)
   }
   time=gpst2utc(sol.time);
   time2epoch(time,ep);
+  ecef2pos(sol.rr,pos);
+  ecef2enu(pos,sol.rr+3,enuv);
   p+=sprintf(p,"$%sESA,%02.0f%02.0f%06.3f,%+.3f,%+.3f,%+.3f,"
              "%+.3f,%+.3f,%+.3f",
-             option_.talker_id.data(),ep[3],ep[4],ep[5],sol.rr[3],sol.rr[4],sol.rr[5],
+             option_.talker_id.data(),ep[3],ep[4],ep[5],enuv[0],enuv[1],enuv[2],
              rpy[0],rpy[1],rpy[2]);
   for (q=(char *)buf+1,sum=0;*q;q++) sum^=*q; /* check-sum */
   p+=sprintf(p,"*%02X\r\n",sum);

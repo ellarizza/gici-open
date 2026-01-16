@@ -1,0 +1,106 @@
+stream:
+  streamers:
+  - streamer:
+      tag: str_gnss_rov
+      output_tags: [fmt_gnss_rov, fmt_gnss_eph]
+      type: file
+      path: /workspace/data/1223/gnss_rover2.ubx
+      # enable_time_tag: false
+  - streamer:
+      tag: str_imu
+      output_tags: [fmt_imu]
+      type: file
+      path: /workspace/data/1223/imu2.bin
+      loop_duration: 0.0
+  - streamer:
+      tag: str_tc_solution_file
+      input_tags: [fmt_tc_solution_file]
+      type: file
+      path: /workspace/output/1223_tc_test2.txt
+      enable_time_tag: false
+  
+  formators:
+    - formator:
+        io: input
+        tag: fmt_gnss_rov
+        type: gnss-raw
+        sub_type: ublox
+    - formator:
+        io: input
+        tag: fmt_gnss_eph
+        type: gnss-raw
+        sub_type: ublox
+    - formator:
+        io: input
+        tag: fmt_imu
+        type: imu-pack
+    - formator:
+        io: output
+        tag: fmt_tc_solution_file
+        type: nmea 
+        use_esa: false
+        use_esd: false
+        talker_id: GP
+  # replay:
+  #   enable: true
+  #   speed: 1.0
+  #   start_offset: 0.0
+
+estimate:
+- estimator:
+    tag: est_gnss_imu_tc
+    type: spp_imu_tc
+    input_tags: [fmt_gnss_rov, fmt_gnss_eph, fmt_imu]
+    fmt_gnss_rov_roles: [rover]
+    fmt_gnss_eph_roles: [ephemeris]
+    fmt_imu_roles: [major]
+    output_tags: [fmt_tc_solution_file]
+    output_align_tag: fmt_gnss_rov
+    compute_covariance: true
+    spp_imu_tc_options:
+      max_window_length: 3
+    spp_options:
+      estimate_velocity: true
+      use_dual_frequency: false
+    gnss_estimator_base_options:
+      gnss_common:
+        min_elevation: 10.0
+        #system_exclude: [R,C]
+      use_outlier_rejection: true
+      max_pesudorange_error: 10.0
+    imu_estimator_base_options:
+      imu_parameters:
+        a_max: 98.065
+        g_max: 7.854
+        sigma_bg: 0.1
+        sigma_ba: 5
+        sigma_g_c: 4.538e-05
+        sigma_a_c: 0.0011768
+        sigma_gw_c: 4.2e-5
+        sigma_aw_c: 1.4e-4
+        rate: 100
+      car_motion: false
+      body_to_imu_rotation: [-180, 0.0, 90.0]
+      body_to_imu_rotation_std: 5.0
+    estimator_base_options:
+      max_iteration: 5
+      num_threads: 4
+      max_solver_time: 0.05
+      verbose_output: true
+      solver_type: dense_normal_cholesky
+      trust_region_strategy_type: levenberg_marquardt
+    gnss_imu_initializer_options:
+      max_iteration: 30
+      num_threads: 4
+      max_solver_time: 0.5
+      gnss_extrinsics: [0.196, 0.0, -0.065]
+      gnss_extrinsics_initial_std: [0.05, 0.05, 0.05]
+      time_window_length_slow_motion: 1.0
+      time_window_length_dynamic_motion: 2.0
+      min_acceleration: 0.02
+
+logging:
+  enable: true
+  min_log_level: 0
+  log_to_stderr: false
+  file_directory: /workspace/logs/

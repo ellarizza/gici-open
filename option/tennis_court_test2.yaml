@@ -88,13 +88,13 @@ estimate:
     #output_downsample_rate: 20
     compute_covariance: true
     enable_input_align: true
-    input_align_latency: 0.2
+    input_align_latency: 0.0
     #enable_backend_data_sparsify: true
     pending_num_threshold: 5
     gnss_imu_lc_options:
-      max_window_length: 3
+      max_window_length: 10
     gnss_loose_estimator_base_options:
-      max_position_error: 10.0
+      max_position_error: 20.0
     imu_estimator_base_options:
       imu_parameters:
         a_max: 98.065
@@ -111,11 +111,11 @@ estimate:
       #body_to_imu_rotation_std: 5.0
       car_motion_min_velocity: 0.05
       # car_motion_max_anguler_velocity: 5.0
-      use_zupt: false
+      use_zupt: true
       zupt_duration: 0.5  # Actually disable ZUPT (the code checks this, not use_zupt!)
-      # zupt_max_acc_std: 0.5
-      # zupt_max_gyro_std: 0.5
-      # zupt_max_gyro_median: 0.5
+      zupt_max_acc_std: 0.5
+      zupt_max_gyro_std: 0.5
+      zupt_max_gyro_median: 0.5
       zupt_sigma_zero_velocity: 0.2
     estimator_base_options:
       max_iteration: 5

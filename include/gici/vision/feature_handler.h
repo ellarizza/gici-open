@@ -62,6 +62,9 @@ struct FeatureHandlerOptions {
   // Feature tracker options
   FeatureTrackerOptions tracker;
 
+  // Stereo Triangulation options
+  StereoTriangulationOptions stereo;
+
   // Initialization options
   VisualInitializationOptions initialization;
 
@@ -184,6 +187,9 @@ private:
   // Processes frames
   bool processFrame();
 
+  // Process stereo frames
+  bool processFrameStereo();
+
 protected:
   // Options
   FeatureHandlerOptions options_;
@@ -203,6 +209,7 @@ protected:
 
   // Modules
   DetectorPtr detector_;
+  StereoTriangulation::Ptr stereo_triangulator_;
   FeatureTrackerPtr tracker_;
   AbstractVisualInitialization::UniquePtr initializer_;
 

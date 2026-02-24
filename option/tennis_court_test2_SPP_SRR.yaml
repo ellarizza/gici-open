@@ -173,7 +173,7 @@ estimate:
             intrinsics:
               cols: 1
               rows: 4
-              data: [242.7153, 242.7820, 313.6205, 266.2789]
+              data: [255.0512, 314.4626, 254.6439, 270.1326]
             distortion:
               type: radial-tangential  
               parameters:

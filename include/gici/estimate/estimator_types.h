@@ -528,7 +528,8 @@ enum class SolutionRole {
 class EstimatorDataCluster {
 public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-
+  EstimatorDataCluster() : timestamp(0.0) {}
+  
   EstimatorDataCluster(const GnssMeasurement& data) : 
     gnss(std::make_shared<GnssMeasurement>(data)), 
     gnss_role(data.role), tag(data.tag), timestamp(data.timestamp) {}
@@ -559,7 +560,7 @@ public:
   std::shared_ptr<GnssMeasurement> gnss;
   std::shared_ptr<ImuMeasurement> imu;
   std::shared_ptr<cv::Mat> image;
-
+  std::shared_ptr<cv::Mat> image_right;
   // Intermediate processing data, which generated from other estimators
   // or frontend processors
   std::shared_ptr<FrameBundle> frame_bundle;

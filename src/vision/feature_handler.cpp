@@ -31,7 +31,9 @@ FeatureHandler::FeatureHandler(const FeatureHandlerOptions& options,
     options.detector, cams_->getCameraShared(0));
   tracker_ = std::make_shared<FeatureTracker>(options.tracker);
   initializer_ = makeVisualInitializer(options.initialization, detector_, tracker_);
-
+  if (cams_->numCameras() > 1) {
+    stereo_triangulator_ = std::make_shared<StereoTriangulation>(options.stereo, detector_);
+  }
   frame_bundles_.push_back(std::make_shared<FrameBundle>(std::vector<FramePtr>()));
 }
 
@@ -53,7 +55,7 @@ bool FeatureHandler::addImageBundle(
     }
   }
 
-  CHECK_EQ(imgs.size(), cams_->getNumCameras());
+  //CHECK_EQ(imgs.size(), cams_->getNumCameras());
   std::vector<FramePtr> frames;
   for (size_t i = 0; i < imgs.size(); ++i)
   {
@@ -598,8 +600,13 @@ bool FeatureHandler::initializeScale()
 // Processes frame bundle
 bool FeatureHandler::processFrameBundle()
 {
-  // currently we only support one camera
-  return processFrame();
+  // mono camera
+  if (cams_->numCameras() > 1) {
+    return processFrameStereo();
+  }
+  else {
+    return processFrame();
+  }
 }
 
 // Processes frames
@@ -623,4 +630,30 @@ bool FeatureHandler::processFrame()
   return true;
 }
 
+// Processes stereo frames
+bool FeatureHandler::processFrameStereo()
+{
+  // Reset grid
+  detector_-> grid_.reset();
+  
+  // Track features on left camera (temporal tracking, same as mono)
+  if (frame_bundles_.size() > 1) trackFeatures();
+
+  // Detect features on left camera
+  detectFeatures(getCurrent(frame_bundles_)->at(0));
+
+  // Select keyframe
+  if (!needKeyFrame(map_->getLastKeyframe(), curFrame())) return true;
+
+  // Set as keyframe - mark both left and right frames
+  setKeyFrame(curFrames());
+  if (getCurrent(frame_bundles_)->size() > 1) {
+    getCurrent(frame_bundles_)->at(1)->setKeyframe();
+    stereo_triangulator_->compute(
+      getCurrent(frame_bundles_)->at(0),
+      getCurrent(frame_bundles_)->at(1));
+  }
+  return true;
+
+}
 }

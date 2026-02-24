@@ -16,6 +16,7 @@
 #include <svo/direct/patch_warp.h>
 #include <svo/direct/patch_score.h>
 #include <svo/direct/patch_utils.h>
+#include <svo/stereo_triangulation.h>
 
 // We do not directly apply (using namespace gici) here to 
 // avoid some naming conflit when reforming some features
@@ -77,6 +78,8 @@ using GradientVector = svo::GradientVector;
 using CameraConstPtr = svo::CameraConstPtr;
 using Map = svo::Map;
 using MapPtr = svo::MapPtr;
+using StereoTriangulation = svo::StereoTriangulation;
+using StereoTriangulationOptions = svo::StereoTriangulationOptions;
 
 inline void changeFeatureTypeToSeed(FeatureType& t) 
 {

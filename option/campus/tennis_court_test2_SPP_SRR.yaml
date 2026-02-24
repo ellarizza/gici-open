@@ -1,0 +1,199 @@
+stream:
+  streamers:
+  - streamer: 
+      tag: str_gnss_rov
+      type: post-file
+      path: /workspace/data/0219/rover.obs
+      format:
+        type: gnss-rinex
+  - streamer: 
+      tag: str_gnss_eph
+      type: post-file
+      path: /workspace/data/0219/base.nav
+      format:
+        type: gnss-rinex
+  - streamer:
+      tag: str_imu
+      type: post-file
+      path: /workspace/data/0219/imu.bin
+      format:
+        type: imu-pack
+  - streamer: 
+      tag: str_camera
+      type: post-file
+      path: /workspace/data/0219/imagepack_left.bin
+      buffer_length: 1843712  # 752 * 480 + 512 
+      format:
+        type: image-pack
+        width: 2560
+        height: 720
+  - streamer:
+      tag: str_spp_solution_file
+      input_tags: [fmt_spp_solution_file]
+      type: file
+      path: /workspace/output/0219/spp.txt
+      enable_time_tag: false
+  - streamer:
+      tag: str_spp_srr_solution_file
+      input_tags: [fmt_spp_srr_solution_file]
+      type: file
+      path: /workspace/output/0219/spp_srr.txt
+      enable_time_tag: false
+  
+  formators:
+    - formator:
+        io: output
+        tag: fmt_spp_solution_file
+        type: nmea
+        use_esa: true
+        use_esd: true
+    
+    - formator:
+        io: output
+        tag: fmt_spp_srr_solution_file
+        type: nmea 
+        use_esa: true
+        use_esd: true
+        
+  # replay:
+  #   enable: true
+  #   speed: 1.0
+  #   start_offset: 0.0
+
+estimate:
+- estimator:
+    tag: est_spp
+    type: spp
+    input_tags: [str_gnss_rov, str_gnss_eph]
+    str_gnss_rov_roles: [rover]
+    str_gnss_eph_roles: [ephemeris]
+    output_tags: [fmt_spp_solution_file]
+    output_align_tag: str_gnss_rov
+    compute_covariance: true
+    spp_options:
+      estimate_velocity: true
+      use_dual_frequency: false
+    gnss_estimator_base_options:
+      gnss_common:
+        min_elevation: 10.0
+        #system_exclude: [R,C]
+      use_outlier_rejection: true
+      max_pesudorange_error: 10.0
+    estimator_base_options:
+      max_iteration: 10
+      num_threads: 2
+      max_solver_time: 0.05
+      verbose_output: true
+      solver_type: dense_normal_cholesky
+      trust_region_strategy_type: levenberg_marquardt
+
+- estimator:
+    tag: est_gnss_imu_camera_srr
+    type: gnss_imu_camera_srr
+    input_tags: [str_camera, str_imu, est_spp]
+    str_camera_roles: [mono]
+    str_imu_roles: [major]
+    est_spp_roles: [position_and_velocity]
+    output_tags: [fmt_spp_srr_solution_file]
+    output_align_tag: est_spp
+    #output_downsample_rate: 50            
+    compute_covariance: false
+    enable_input_align: true
+    input_align_latency: 0.2
+    enable_backend_data_sparsify: true    
+    pending_num_threshold: 5
+    gnss_imu_camera_srr_options:
+      max_keyframes: 10               
+      min_yaw_std_init_visual: 5.0
+    gnss_loose_estimator_base_options:
+    visual_estimator_base_options:
+      feature_error_std: 10.0
+      stable_feature_error_std: 1.0
+      min_observation_stable: 20
+      landmark_outlier_rejection_threshold: 2.0
+    imu_estimator_base_options:
+      imu_parameters:
+        a_max: 98.065
+        g_max: 7.854
+        sigma_bg: 0.1
+        sigma_ba: 5
+        sigma_g_c: 4.538e-05
+        sigma_a_c: 0.0011768
+        sigma_gw_c: 4.2e-5
+        sigma_aw_c: 1.4e-4
+        rate: 100
+      car_motion: false
+      body_to_imu_rotation: [0, 0.0, 0.0]
+      #body_to_imu_rotation_std: 5.0
+      car_motion_min_velocity: 0.05
+      # car_motion_max_anguler_velocity: 5.0
+      use_zupt: false
+      zupt_duration: 0.5  # Actually disable ZUPT (the code checks this, not use_zupt!)
+      # zupt_max_acc_std: 0.5
+      # zupt_max_gyro_std: 0.5
+      # zupt_max_gyro_median: 0.5
+      zupt_sigma_zero_velocity: 0.2
+    estimator_base_options:
+      max_iteration: 5
+      num_threads: 4
+      max_solver_time: 0.05
+      verbose_output: true
+      solver_type: dense_schur
+      trust_region_strategy_type: dogleg
+      log_intermediate_data: true
+      log_intermediate_data_directory: /worskspace/logs/intermediate/
+    gnss_imu_initializer_options:
+      max_iteration: 30
+      num_threads: 4
+      max_solver_time: 0.5
+      gnss_extrinsics: [0.0, 0.196, -0.065]
+      gnss_extrinsics_initial_std: [0.05, 0.05, 0.05]
+      time_window_length_slow_motion: 1.0
+      time_window_length_dynamic_motion: 2.0
+      min_acceleration: 0.02
+    feature_handler_options:
+      max_features_per_frame: 200
+      max_n_kfs: 30
+      kfselect_min_numkfs: 30
+      kfselect_min_disparity: 30.0
+      kfselect_min_dist_metric: 20.0
+      kfselect_min_angle: 30.0
+      kfselect_min_dt: 5.0
+      detector:
+        cell_size: 40               
+      initialization:
+      camera_parameters:              
+        label: "zed2i"
+        cameras:
+        - camera:
+            label: cam0
+            image_width: 2560
+            image_height: 720
+            type: pinhole
+            intrinsics:
+              cols: 1
+              rows: 4
+              data: [1060.0500, 1060.6100, 1099.7400, 620.1070]
+            distortion:
+              type: radial-tangential  
+              parameters:
+                cols: 1
+                rows: 4
+                data: [-1.4218, 2.7116,  -0.0005, 0.0001]
+          # Transform of camera in body (IMU) frame
+          T_B_C:
+            cols: 4
+            rows: 4
+            data: [0.0, 1.0, 0, 0,
+                  0.0, 0.0, 1.0, 0,
+                  1.0, 0.0, 0.0, 0,
+                  0, 0, 0, 1]
+
+
+
+
+logging:
+  enable: false
+  min_log_level: 0
+  log_to_stderr: false
+  file_directory: /workspace/logs/

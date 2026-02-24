@@ -185,6 +185,9 @@ protected:
   // be inserted into measurements_.
   std::deque<EstimatorDataCluster> image_frontend_measurements_; 
   int last_image_pending_num_ = 0;
+  // buffer to pair stereo images by timestamp
+  std::map<double, EstimatorDataCluster> stereo_pair_buffer_;
+  double stereo_sync_tolerance_ = 0.005; // 5ms
   // buffer to temporarily store measurements in case the input stream blocking
   std::deque<EstimatorDataCluster> measurement_addin_buffer_;
   // buffer to align timestamps of different sensor streams

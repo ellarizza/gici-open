@@ -28,10 +28,11 @@ VisualEstimatorBase::~VisualEstimatorBase()
 // Add camera extrinsics block to graph
 BackendId VisualEstimatorBase::addCameraExtrinsicsParameterBlock(
   const int32_t id, 
-  const Transformation& T_SC_prior)
+  const Transformation& T_SC_prior,
+  size_t cam_idx)
 {
   BackendId pose_id = createNFrameId(id);
-  BackendId camera_extrinsics_id = changeIdType(pose_id, IdType::cExtrinsics);
+  BackendId camera_extrinsics_id = changeIdType(pose_id, IdType::cExtrinsics, cam_idx);
   std::shared_ptr<PoseParameterBlock> camera_extrinsic_parameter_block = 
     std::make_shared<PoseParameterBlock>(
       T_SC_prior, camera_extrinsics_id.asInteger());
@@ -158,7 +159,7 @@ ceres::ResidualBlockId VisualEstimatorBase::addReprojectionErrorResidualBlock(
         cauchy_loss_function_ ? cauchy_loss_function_.get() : nullptr,
         graph_->parameterBlockPtr(state.id_in_graph.asInteger()),
         graph_->parameterBlockPtr(landmark_backend_id.asInteger()),
-        graph_->parameterBlockPtr(camera_extrinsics_id_.asInteger()));
+        graph_->parameterBlockPtr(camera_extrinsics_ids_.at(cam_idx).asInteger()));
 
   // remember
   landmarks_map_.at(landmark_backend_id).observations.insert(
@@ -543,7 +544,7 @@ Transformation VisualEstimatorBase::getCameraExtrinsicsEstimate()
 {
   std::shared_ptr<PoseParameterBlock> block_ptr =
       std::static_pointer_cast<PoseParameterBlock>(
-        graph_->parameterBlockPtr(camera_extrinsics_id_.asInteger()));
+        graph_->parameterBlockPtr(camera_extrinsics_ids_.at(0).asInteger()));
   CHECK(block_ptr != nullptr);
   return block_ptr->estimate();
 }

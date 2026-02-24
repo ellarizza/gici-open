@@ -567,21 +567,12 @@ void ImageDataIntegration::handleImage(const std::string& formator_tag,
     return;
   }
   std::vector<CameraRole> roles;
-  bool has_mono = false;
   for (size_t i = 0; i < behaviors_.at(formator_tag).size(); i++) {
     roles.push_back(CameraRole());
     option_tools::convert(behaviors_.at(formator_tag)[i], roles[i]);
-    if (roles[i] != CameraRole::Mono) {
-      LOG(WARNING) << "We do not support multiple Cameras currently!";
-      return;
-    }
-    else has_mono = true;
   }
-  if (!has_mono) return;
-  if (roles.size() > 1) {
-    LOG(ERROR) << "A camera should has only one role!";
-  }
-  else if (roles.size() == 0) {
+
+  if (roles.size() == 0) {
     LOG(ERROR) << "No role for current camera was specified!";
     return;
   }

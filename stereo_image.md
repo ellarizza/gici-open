@@ -177,3 +177,109 @@ Both images reach the frontend (log check)
 StereoTriangulation initializes landmarks at keyframes (log: landmark count)
 Both cameras contribute reprojection errors to factor graph (log: residual count)
 Position solution converges
+
+
+
+
+
+1. Data Flow Overview
+
+Raw bytes from stream
+  → ImagePackFormator: decode frame, extract timestamp
+    → ImageDataIntegration: convert to cv::Mat
+      → image_frontend_measurements_ queue
+        → runFrontend() thread (FeatureHandler)
+          → FrameBundle with features & landmarks
+            → Backend estimator (GnssImuCameraSrrEstimator)
+              → Factor graph optimization (Ceres)
+2. Frontend: What Happens to Each Image
+The frontend runs in a dedicated thread (multisensor_estimating.cpp:904-935) and does the following for each frame:
+
+a) Add image and get pose prior
+If the backend already has a pose estimate at this timestamp (from GNSS+IMU), it is attached to the frame as a prior (multisensor_estimating.cpp:910-914):
+
+
+if (!estimator_->getPoseEstimateAt(timestamp, T_WS)) {
+  ret = feature_handler_->addImageBundle({image}, timestamp);
+} else {
+  ret = feature_handler_->addImageBundle({image}, timestamp, {T_WS});
+}
+b) Feature detection
+Corner features are detected on image pyramids using the SVO detector (feature_handler.cpp:237-276). Each detected feature creates a new Point (3D landmark placeholder at zero position) and gets a unique track_id.
+
+c) Feature tracking (LK optical flow)
+Features from the previous frame are tracked into the current frame using Lucas-Kanade optical flow (feature_handler.cpp:279-302). If a rotation prior is available (from the GNSS/IMU pose), it is used to predict feature positions and improve tracking.
+
+d) Keyframe selection
+A frame becomes a keyframe if any of these criteria are met (feature_handler.cpp:178-233):
+
+Criterion	Default	Condition
+Too few tracked features	kfselect_min_numkfs	Feature count drops too low
+Rotation angle	kfselect_min_angle (10 deg)	Enough rotation from last keyframe
+Translation distance	kfselect_min_dist_metric (1.5 m)	Enough movement (requires global scale)
+Pixel disparity	kfselect_min_disparity (10 px)	Enough pixel motion (before global scale)
+Time elapsed	kfselect_min_dt (2.0 s)	Maximum time without a keyframe
+e) Pose optimization (frontend-local)
+For each frame, a mini optimization is run using existing triangulated landmarks to estimate the current frame pose (feature_handler.cpp:305-420). This uses reprojection errors with a Cauchy loss, solving for the frame pose while holding landmarks fixed.
+
+f) Landmark triangulation
+At each keyframe, uninitialized landmarks are triangulated using two-view geometry (feature_handler.cpp:494-561). Requirements:
+
+Sufficient pixel disparity (min min_disparity_init_landmark)
+Sufficient baseline translation (min min_translation_init_landmark)
+Sufficient parallax angle (min min_parallax_angle_init_landmark)
+Positive depth (> 0.1 m)
+3. What the Backend Needs Before Fusion
+The SRR estimator requires a two-phase initialization before camera data participates in fusion:
+
+Phase 1: GNSS/IMU initialization
+The GnssImuInitializer must converge first (gnss_imu_camera_srr_estimator.cpp:47-57). Until this finishes, all image data is ignored. This provides initial position, velocity, orientation, and IMU biases.
+
+Phase 2: Visual initialization
+Once GNSS/IMU is initialized, visual initialization begins (gnss_imu_camera_srr_estimator.cpp:181-234):
+
+Wait for yaw convergence: The GNSS/IMU yaw standard deviation must drop below min_yaw_std_init_visual (default 0.5 deg). This ensures the orientation is accurate enough to provide correct scale to visual landmarks.
+
+Collect 2 keyframes: Stores keyframes along with GNSS/IMU solutions at corresponding times.
+
+Set keyframe poses from GNSS/IMU: For each stored keyframe, the closest GNSS/IMU solution is found and IMU-propagated to the exact keyframe timestamp to get an accurate pose.
+
+Triangulate landmarks with known scale: Because the poses come from GNSS/IMU (metric scale), landmark triangulation produces correctly-scaled 3D points. This is why setGlobalScaleInitialized() is called — keyframe selection then uses metric distance/angle criteria instead of pixel disparity.
+
+Add both keyframes to the graph: Two addImageMeasurementAndState calls inject the initial visual states.
+
+4. Steady-State Fusion: What Measurements Enter the Factor Graph
+Once initialized, each image frame adds these residual blocks to the Ceres factor graph:
+
+For every frame (keyframe or not):
+Reprojection error residuals for all visible in-graph landmarks (visual_estimator_base.cpp:117-170):
+Measurement: 2D pixel coordinates (u, v)
+Error: difference between observed and reprojected pixel position
+Information matrix scaled by pyramid level and landmark maturity:
+Stable landmarks (>20 observations): 1 / (stable_feature_error_std)²
+New landmarks: 1 / (feature_error_std)² (10x less weight)
+At keyframes only:
+New landmark parameter blocks with initial triangulated 3D positions (visual_estimator_base.cpp:44-115)
+At least 2 reprojection observations per new landmark (current + previous keyframe), otherwise the landmark is rejected
+Once (at first image state):
+Camera extrinsics (T_camera_imu) parameter block with a prior residual (gnss_imu_camera_srr_estimator.cpp:155-161)
+From the other sensors at the same time:
+GNSS position & velocity residuals (loose-coupled solution)
+IMU preintegration residuals between consecutive states
+ZUPT (zero velocity update) if stationary
+NHC/HMC (non-holonomic / heading constraint) if car motion mode
+5. After Optimization
+After Ceres solves the graph (gnss_imu_camera_srr_estimator.cpp:237-298):
+
+Landmark positions are updated back to the frontend map (visual_estimator_base.cpp:519-532)
+Frame poses are updated in the frontend (visual_estimator_base.cpp:535-539)
+Outlier landmarks are rejected if reprojection residual exceeds threshold, and the landmark is removed from the graph
+Divergence detection: If too many landmarks are rejected consecutively, the estimator flags as diverged
+Marginalization: Old keyframes and their associated states/landmarks are marginalized out to keep the sliding window bounded (default max_keyframes = 5)
+Summary
+In loose coupling (SRR), the camera's role is to provide relative geometric constraints (feature tracks and 3D landmarks) that complement the absolute position from GNSS and the high-rate motion model from IMU. The key prerequisites before camera fusion can begin are:
+
+GNSS/IMU must be fully initialized (position, velocity, orientation, biases)
+Yaw must be converged (< 0.5 deg std)
+Two keyframes with sufficient parallax must be observed
+Landmark triangulation must succeed with GNSS/IMU-derived metric scale

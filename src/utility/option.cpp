@@ -262,8 +262,8 @@ SensorType sensorType(std::string in)
   MAP_IN_RET("major", SensorType::IMU);
   MAP_IN_RET("major", SensorType::IMU);
   MAP_IN_RET("mono", SensorType::Camera);
-  MAP_IN_RET("stereo-major", SensorType::Camera);
-  MAP_IN_RET("stereo-minor", SensorType::Camera);
+  MAP_IN_RET("stereo_major", SensorType::Camera);
+  MAP_IN_RET("stereo_minor", SensorType::Camera);
   MAP_IN_RET("array", SensorType::Camera);
   MAP_IN_RET("position", SensorType::GeneralSolution);
   MAP_IN_RET("attitude", SensorType::GeneralSolution);

@@ -249,13 +249,18 @@ bool RtkImuCameraRrrEstimator::addImageMeasurementAndState(
   states_[index].status = latestGnssState().status;
   states_[index].is_keyframe = curFrame()->isKeyframe();
   latest_state_index_ = index;
-  // camera extrinsics
-  if (!camera_extrinsics_id_.valid()) {
-    camera_extrinsics_id_ = 
-      addCameraExtrinsicsParameterBlock(bundle_id, curFrame()->T_imu_cam());
-    addCameraExtrinsicsResidualBlock(camera_extrinsics_id_, curFrame()->T_imu_cam(), 
-      visual_base_options_.camera_extrinsics_initial_std.head<3>(), 
-      visual_base_options_.camera_extrinsics_initial_std.tail<3>() * D2R);
+  // camera extrinsics (per-camera)
+  size_t num_cameras = curFrameBundle()->size();
+  for (size_t cam_idx = 0; cam_idx < num_cameras; cam_idx++) {
+    if (camera_extrinsics_ids_.find(cam_idx) == camera_extrinsics_ids_.end()) {
+      FramePtr& cam_frame = curFrameBundle()->frames_.at(cam_idx);
+      camera_extrinsics_ids_[cam_idx] = addCameraExtrinsicsParameterBlock(bundle_id,
+                                    cam_frame->T_imu_cam(), cam_idx);
+      addCameraExtrinsicsResidualBlock(camera_extrinsics_ids_[cam_idx],
+        cam_frame->T_imu_cam(),
+        visual_base_options_.camera_extrinsics_initial_std.head<3>(),
+        visual_base_options_.camera_extrinsics_initial_std.tail<3>() * D2R);
+    }
   }
 
   // Initialize landmarks
@@ -269,8 +274,12 @@ bool RtkImuCameraRrrEstimator::addImageMeasurementAndState(
     addLandmarkParameterBlocksWithResiduals(curFrame());
   }
 
-  // Add landmark observations
+  // Add landmark observations (left camera )
   addReprojectionErrorResidualBlocks(states_[index], curFrame());
+  // Add landmark observations (right camera, if stereo)
+  if (curFrameBundle()->size() > 1) {
+    addReprojectionErrorResidualBlocks(states_[index], curFrameBundle()->frames_.at(1));
+  }
 
   return true;
 }

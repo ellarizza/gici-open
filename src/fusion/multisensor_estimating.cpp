@@ -707,10 +707,49 @@ void MultiSensorEstimating::handleNonTimePropagationSensors(EstimatorDataCluster
 void MultiSensorEstimating::handleFrontendSensors(EstimatorDataCluster& data)
 {
   CHECK(estimatorDataNeedFrontend(data));
-  if (data.image) {
+  if (!data.image) return;
+
+  if (data.image_role == CameraRole::Mono) {
     mutex_image_input_.lock();
     image_frontend_measurements_.push_back(data);
     mutex_image_input_.unlock();
+  }
+
+  else if (data.image_role == CameraRole::StereoMajor || data.image_role == CameraRole::StereoMinor){
+    double ts = data.timestamp;
+
+    // Clean state entries older than 0.5s
+    for (auto it = stereo_pair_buffer_.begin(); it != stereo_pair_buffer_.end(); ){
+      if (ts - it->first > 0.5) it = stereo_pair_buffer_.erase(it);
+      else ++it;
+    }
+
+    // Look for a matching frame within tolerance
+    bool found = false;
+    for (auto it = stereo_pair_buffer_.begin(); it != stereo_pair_buffer_.end(); ++it){
+      if (std::abs(it->first - ts) <= stereo_sync_tolerance_){
+        EstimatorDataCluster& buffered = it->second;
+        EstimatorDataCluster paired;
+        // StereoMajor is always left (image), StereoMinor is right (image_right)
+        if (data.image_role == CameraRole::StereoMinor){
+          paired = buffered; // left is buffered
+          paired.image_right = data.image;
+        }
+        else {
+          paired = data; // left is current
+          paired.image_right = buffered.image;
+        }
+        mutex_image_input_.lock();
+        image_frontend_measurements_.push_back(paired);
+        mutex_image_input_.unlock();
+        stereo_pair_buffer_.erase(it);
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+        stereo_pair_buffer_[ts] = data; // buffer and wait for partner
+    }
   }
 }
 
@@ -873,11 +912,6 @@ void MultiSensorEstimating::runImageFrontend()
       spin.sleep(); continue;
     }
     EstimatorDataCluster& front_measurement = image_frontend_measurements_.front();
-    if (front_measurement.image_role != CameraRole::Mono) {
-      image_frontend_measurements_.pop_front();
-      mutex_image_input_.unlock(); 
-      spin.sleep(); continue;
-    }
 
     // Check if timestamp is valid
     if (!feature_handler_->isFirstFrame() && 
@@ -902,16 +936,24 @@ void MultiSensorEstimating::runImageFrontend()
     }
 
     // Process feature detecting and tracking
+    // Here I want to slice the stereo image
     std::shared_ptr<cv::Mat>& image = front_measurement.image;
     double timestamp = front_measurement.timestamp;
     std::string tag = front_measurement.tag;
     bool ret = false;
     Transformation T_WS;
+
+    std::vector<std::shared_ptr<cv::Mat>> imgs = {image};
+    if (front_measurement.image_right) {
+      imgs.push_back(front_measurement.image_right);
+    }
+
     if (!estimator_->getPoseEstimateAt(timestamp, T_WS)) {
-      ret = feature_handler_->addImageBundle({image}, timestamp);
+      ret = feature_handler_->addImageBundle(imgs, timestamp);
     }
     else {
-      ret = feature_handler_->addImageBundle({image}, timestamp, {T_WS});
+      std::vector<Transformation> T_WSs(imgs.size(), T_WS);
+      ret = feature_handler_->addImageBundle(imgs, timestamp, T_WSs);
     }
     image_frontend_measurements_.pop_front();
     mutex_image_input_.unlock();

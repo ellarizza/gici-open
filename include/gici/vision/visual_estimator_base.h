@@ -65,7 +65,8 @@ protected:
   // Add camera extrinsics block to graph
   BackendId addCameraExtrinsicsParameterBlock(
     const int32_t id, 
-    const Transformation& T_SC_S_prior);
+    const Transformation& T_SC_S_prior,
+    size_t cam_idx = 0);
 
   // Add landmark blocks to graph
   void addLandmarkParameterBlocksWithResiduals(const FramePtr& frame);
@@ -191,7 +192,7 @@ protected:
   std::deque<FrameBundlePtr> frame_bundles_;
 
   // States
-  BackendId camera_extrinsics_id_;
+  std::map<size_t, BackendId> camera_extrinsics_ids_;
   PointMap landmarks_map_;
   std::deque<FramePtr> active_keyframes_;
 

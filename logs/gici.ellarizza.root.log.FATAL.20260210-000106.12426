@@ -1,4 +1,0 @@
-Log file created at: 2026/02/10 00:01:06
-Running on machine: ellarizza
-Log line format: [IWEF]mmdd hh:mm:ss.uuuuuu threadid file:line] msg
-F0210 00:01:06.622607 12431 signal_handle.cpp:24] Received a segment fault exception!

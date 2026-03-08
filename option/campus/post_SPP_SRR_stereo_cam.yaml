@@ -25,17 +25,17 @@ stream:
       buffer_length: 1843712  # 752 * 480 + 512 
       format:
         type: image-pack
-        width: 2560
+        width: 1280
         height: 720
-  - streamer: 
-      tag: str_camera_right
-      type: post-file
-      path: /workspace/data/0219/imagepack_right.bin
-      buffer_length: 1843712  # 752 * 480 + 512 
-      format:
-        type: image-pack
-        width: 2560
-        height: 720
+  # - streamer: 
+  #     tag: str_camera_right
+  #     type: post-file
+  #     path: /workspace/data/0219/imagepack_right.bin
+  #     buffer_length: 1843712  # 752 * 480 + 512 
+  #     format:
+  #       type: image-pack
+  #       width: 2560
+  #       height: 720
   - streamer:
       tag: str_spp_solution_file
       input_tags: [fmt_spp_solution_file]
@@ -99,9 +99,8 @@ estimate:
 - estimator:
     tag: est_gnss_imu_camera_srr
     type: gnss_imu_camera_srr
-    input_tags: [str_camera_left, str_camera_right, str_imu, est_spp]
-    str_camera_left_roles: [stereo_major]
-    str_camera_right_roles: [stereo_minor]
+    input_tags: [str_camera_left, str_imu, est_spp]
+    str_camera_left_roles: [mono]
     str_imu_roles: [major]
     est_spp_roles: [position_and_velocity]
     output_tags: [fmt_spp_srr_solution_file]
@@ -114,7 +113,7 @@ estimate:
     pending_num_threshold: 5
     gnss_imu_camera_srr_options:
       max_keyframes: 10               
-      min_yaw_std_init_visual: 5.0
+      min_yaw_std_init_visual: 10
     gnss_loose_estimator_base_options:
     visual_estimator_base_options:
       feature_error_std: 10.0
@@ -133,7 +132,7 @@ estimate:
         sigma_aw_c: 1.4e-4
         rate: 100
       car_motion: false
-      body_to_imu_rotation: [0, 0.0, 0.0]
+      body_to_imu_rotation: [-180, 0.0, 90.0]
       #body_to_imu_rotation_std: 5.0
       car_motion_min_velocity: 0.05
       # car_motion_max_anguler_velocity: 5.0
@@ -165,7 +164,7 @@ estimate:
       max_features_per_frame: 200
       max_n_kfs: 30
       kfselect_min_numkfs: 30
-      kfselect_min_disparity: 30.0
+      kfselect_min_disparity: 10.0
       kfselect_min_dist_metric: 20.0
       kfselect_min_angle: 30.0
       kfselect_min_dt: 5.0
@@ -177,13 +176,13 @@ estimate:
         cameras:
         - camera:
             label: cam0
-            image_width: 2560
+            image_width: 1280
             image_height: 720
             type: pinhole
             intrinsics:
               cols: 1
               rows: 4
-              data: [1060.0500, 1060.6100, 1099.7400, 620.1070]
+              data: [530.025, 530.305, 636.37, 358.0535]
             distortion:
               type: radial-tangential  
               parameters:
@@ -194,39 +193,39 @@ estimate:
           T_B_C:
             cols: 4
             rows: 4
-            data: [0.0, 1.0, 0, 0,
-                  0.0, 0.0, 1.0, 0,
-                  1.0, 0.0, 0.0, 0,
-                  0, 0, 0, 1]
-        - camera:
-            label: cam1
-            image_width: 2560
-            image_height: 720
-            type: pinhole
-            intrinsics:
-              cols: 1
-              rows: 4
-              data: [1062.6400, 1063.4100, 1087.8300, 645.6940]
-            distortion:
-              type: radial-tangential  
-              parameters:
-                cols: 1
-                rows: 4
-                data: [ -1.3399, 2.6990, -0.0002, 0.0]
-          # Transform of camera in body (IMU) frame
-          T_B_C:
-            cols: 4
-            rows: 4
-            data: [1, 0, 0, 0.0006,
-                  0, 1, 0, 0.119,
-                  0, 0, 1, -0.0001,
-                  0, 0, 0, 1]
+            data: [1.0, 0.0, 0.0, 0,
+                    0.0, 0.0, 1.0, 0,
+                    0.0, -1.0, 0.0, 0.14,
+                    0,   0,   0,   1]
+        # - camera:
+        #     label: cam1
+        #     image_width: 2560
+        #     image_height: 720
+        #     type: pinhole
+        #     intrinsics:
+        #       cols: 1
+        #       rows: 4
+        #       data: [1062.6400, 1063.4100, 1087.8300, 645.6940]
+        #     distortion:
+        #       type: radial-tangential  
+        #       parameters:
+        #         cols: 1
+        #         rows: 4
+        #         data: [ -1.3399, 2.6990, -0.0002, 0.0]
+        #   # Transform of camera in body (IMU) frame
+        #   T_B_C:
+        #     cols: 4
+        #     rows: 4
+        #     data: [1, 0, 0, 0.0006,
+        #           0, 1, 0, 0.119,
+        #           0, 0, 1, -0.0001,
+        #           0, 0, 0, 1]
 
 
 
 
 logging:
-  enable: false
+  enable: true
   min_log_level: 0
   log_to_stderr: false
   file_directory: /workspace/logs/

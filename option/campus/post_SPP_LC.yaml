@@ -86,7 +86,7 @@ estimate:
     output_tags: [fmt_spp_lc_solution_file]
     output_align_tag: est_spp
     #output_downsample_rate: 20
-    compute_covariance: true
+    compute_covariance: false
     enable_input_align: true
     input_align_latency: 0.0
     #enable_backend_data_sparsify: true
@@ -106,10 +106,10 @@ estimate:
         sigma_gw_c: 4.2e-5
         sigma_aw_c: 1.4e-4
         rate: 100
-      car_motion: false
-      body_to_imu_rotation: [0.0, 0.0, 0.0]
+      car_motion: true
+      body_to_imu_rotation: [-180, 0.0, 90.0]
       #body_to_imu_rotation_std: 5.0
-      car_motion_min_velocity: 0.05
+      car_motion_min_velocity: 0.1
       # car_motion_max_anguler_velocity: 5.0
       use_zupt: true
       zupt_duration: 0.5  # Actually disable ZUPT (the code checks this, not use_zupt!)

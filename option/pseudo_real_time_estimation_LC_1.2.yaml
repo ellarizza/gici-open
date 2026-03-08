@@ -170,7 +170,7 @@ estimate:
       min_acceleration: 0.5
 
 logging:
-  enable: true
+  enable: false
   min_log_level: 0
   log_to_stderr: false
   file_directory: /workspace/logs/

@@ -14,7 +14,9 @@
 #include <string>
 #include <vector>
 
-const Eigen::Vector3d t_SR_S(0.354, -0.042, -0.029);
+//const Eigen::Vector3d t_SR_S(0.354, -0.042, -0.029);
+const Eigen::Vector3d t_SR_S(-0.236, -0.227, -0.609); // epson imu
+//const Eigen::Vector3d t_SR_S(-0.609, 0.199, -0.449); // zed imu
 
 // Convert euler angle to quarternion
 Eigen::Quaternion<double> eulerAngleToQuaternion(const Eigen::Vector3d rpy)

@@ -13,8 +13,13 @@
 
 using namespace gici;
 
-const Eigen::Vector3d t_AB_A(-0.00509546,    0.320372,   0.0669864);
-const Eigen::Vector3d rot_AB(179.928, -0.55273, -179.265);
+// const Eigen::Vector3d t_AB_A(-0.227, -0.236, -0.609);  // -gnss_extrinsics (GNSS to IMU lever arm)
+// const Eigen::Vector3d rot_AB(0.0, 0.0, 0.0);         // no rotation between GNSS and IMU frames
+
+// EPSON IMU 
+const Eigen::Vector3d t_AB_A(-0.236, -0.227, -0.609); // epson imu
+const Eigen::Vector3d rot_AB(180, 0.0, 90.0); 
+
 
 int main(int argc, char ** argv)
 {

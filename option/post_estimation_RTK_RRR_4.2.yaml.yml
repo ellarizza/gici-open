@@ -5,7 +5,7 @@ stream:
   - streamer:
       tag: str_gnss_rov_file
       type: post-file
-      path: /workspace/gici-open/data/4.2/gnss_rover.bin
+      path: /data/4.2/gnss_rover.bin
       format:
         type: gnss-raw
         sub_type: tersus
@@ -13,14 +13,14 @@ stream:
   - streamer:
       tag: str_gnss_ref_file
       type: post-file
-      path: /workspace/gici-open/data/4.2/gnss_reference.bin
+      path: /data/4.2/gnss_reference.bin
       format:
         type: gnss-rtcm-3
         start_time: 2023.03.27
   - streamer:
       tag: str_gnss_eph_file
       type: post-file
-      path: /workspace/gici-open/data/4.2/gnss_ephemeris.bin
+      path: /data/4.2/gnss_ephemeris.bin
       burst_load: true  # burst load will load all data at once in the beginning
       format:
         type: gnss-rtcm-3
@@ -28,20 +28,20 @@ stream:
   - streamer:
       tag: str_dcb_file
       type: post-file
-      path: /workspace/gici-open/option/CAS0MGXRAP_20221580000_01D_01D_DCB.BSX
+      path: /workspace/option/CAS0MGXRAP_20221580000_01D_01D_DCB.BSX
       burst_load: true
       format:
         type: dcb-file
   - streamer:
       tag: str_imu_file
       type: post-file
-      path: /workspace/gici-open/data/4.2/imu.bin
+      path: /data/4.2/imu.bin
       format:
         type: imu-pack
   - streamer:
       tag: str_camera_file
       type: post-file
-      path: /workspace/gici-open/data/4.2/camera.bin
+      path: /data/4.2/camera.bin
       buffer_length: 361472  # 752 * 480 + 512 
       format:
         type: image-pack
@@ -208,7 +208,7 @@ estimate:
                 cols: 1
                 rows: 4
                 data: [-0.36472323465957157, 0.11530151924890532, 0.0006024586154990503, 0.0020184970860498133]
-            mask: /workspace/gici-open/option/gici-mask.png
+            mask: /workspace/option/gici-mask.png
           T_B_C:
             cols: 4
             rows: 4

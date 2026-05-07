@@ -70,5 +70,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/imr_to_text.dir/DependInfo.cmake"
   "CMakeFiles/imupack_to_text.dir/DependInfo.cmake"
   "CMakeFiles/imagepack_to_tum.dir/DependInfo.cmake"
+  "CMakeFiles/tum_to_imagepack.dir/DependInfo.cmake"
+  "CMakeFiles/text_to_imupack.dir/DependInfo.cmake"
   "rtklib.out/CMakeFiles/rtklib.dir/DependInfo.cmake"
   )

@@ -44,14 +44,18 @@ struct FeatureHandlerOptions {
   // This is used to control the long duration IMU drift under a slow or static motion.
   double kfselect_min_dt = 2.0;
 
+  // Minimum disparity required when selecting a keyframe by time fallback.
+  // Prevents zero-baseline keyframes from being added during vehicle stops.
+  double kfselect_min_disparity_time_based = 3.0;
+
   // Image max pyramid level
   int max_pyramid_level = 3;
 
   // Minimum disparity to triangulate a landmark
-  double min_disparity_init_landmark = 5.0;
+  double min_disparity_init_landmark = 10.0;
 
   // Minimum translation to triangulate a landmark
-  double min_translation_init_landmark = 0.1;
+  double min_translation_init_landmark = 1.0;
 
   // Minimum parallax angle to triangulate landmark (deg)
   double min_parallax_angle_init_landmark = 1.0;

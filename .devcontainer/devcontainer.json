@@ -6,6 +6,9 @@
     },
     "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
     "workspaceFolder": "/workspace",
+    "mounts": [
+        "source=/home/ellarizza/Documents/2026/jsme,target=/data,type=bind"
+    ],
     "runArgs": ["--network=host"
     //"--device=/dev/ttyUSB0", 
     //"--device=/dev/video0",

@@ -76,9 +76,11 @@ bool convert<std::shared_ptr<vk::cameras::NCamera> >::decode(
         LOG(ERROR) << "Unable to get extrinsic transformation T_B_C for camera " << camera_index;
         return true;
       }
-      // This call will fail hard if the matrix is not a rotation matrix.
-      vk::cameras::Quaternion q_B_C = vk::cameras::Quaternion(
-          static_cast<Eigen::Matrix3d>(T_B_C_raw.block<3,3>(0,0)));
+      // Re-orthogonalize via SVD to handle numerical imprecision in T_B_C.
+      Eigen::Matrix3d R_raw = T_B_C_raw.block<3,3>(0,0);
+      Eigen::JacobiSVD<Eigen::Matrix3d> svd(R_raw, Eigen::ComputeFullU | Eigen::ComputeFullV);
+      Eigen::Matrix3d R_orthogonal = svd.matrixU() * svd.matrixV().transpose();
+      vk::cameras::Quaternion q_B_C = vk::cameras::Quaternion(R_orthogonal);
       vk::cameras::Transformation T_B_C(q_B_C, T_B_C_raw.block<3,1>(0,3));
 
       // Fill in the data in the ncamera.

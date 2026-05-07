@@ -55,7 +55,7 @@ bool FeatureHandler::addImageBundle(
     }
   }
 
-  //CHECK_EQ(imgs.size(), cams_->getNumCameras());
+  CHECK_EQ(imgs.size(), cams_->getNumCameras());
   std::vector<FramePtr> frames;
   for (size_t i = 0; i < imgs.size(); ++i)
   {
@@ -222,13 +222,17 @@ bool FeatureHandler::needKeyFrame(
     }
   }
 
-  // Check time duration  
-  const double time_duration = 
+  // Check time duration
+  const double time_duration =
     getCurrent(frame_bundles_)->at(0)->getTimestampSec() - keyframe->getTimestampSec();
   if (time_duration > options_.kfselect_min_dt) {
-    LOG(INFO) << "Select new keyframe by time duration: " 
-              << time_duration << " vs " << options_.kfselect_min_dt;
-    return true;
+    double disparity = getDisparity(keyframe, frame);
+    if (disparity > options_.kfselect_min_disparity_time_based) {
+      LOG(INFO) << "Select new keyframe by time duration: "
+                << time_duration << " vs " << options_.kfselect_min_dt
+                << ", disparity: " << disparity;
+      return true;
+    }
   }
 
   // Not a new keyframe

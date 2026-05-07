@@ -57,9 +57,22 @@ target_link_libraries(imupack_to_text
                       rtklib
                       glog::glog)
 
-add_executable(imagepack_to_tum src/imagepack_to_tum.cpp 
+add_executable(imagepack_to_tum src/imagepack_to_tum.cpp
                       ../../../src/stream/format_image.c)
 target_link_libraries(imagepack_to_tum
                       rtklib
                       ${OpenCV_LIBS}
+                      glog::glog)
+
+add_executable(tum_to_imagepack src/tum_to_imagepack.cpp
+                      ../../../src/stream/format_image.c)
+target_link_libraries(tum_to_imagepack
+                      rtklib
+                      ${OpenCV_LIBS}
+                      glog::glog)
+
+add_executable(text_to_imupack src/text_to_imupack.cpp
+                      ../../../src/stream/format_imu.c)
+target_link_libraries(text_to_imupack
+                      rtklib
                       glog::glog)

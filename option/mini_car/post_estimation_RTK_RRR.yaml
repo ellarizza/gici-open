@@ -1,0 +1,223 @@
+# GICI offline pseudo-real-time RTK/IMU/Camera RRR estimation
+# You can uncomment the node configuration to publish related topics and observe estimation results (Build GICI in ROS wrapper).
+stream:
+  streamers:
+  - streamer:
+      tag: str_gnss_rov_file
+      type: post-file
+      path: /data/0428/rover.obs
+      format:
+        type: gnss-rinex
+      latency: 0.0
+  - streamer:
+      tag: str_gnss_ref_file
+      type: post-file
+      path: /data/0428/base.obs
+      format:
+        type: gnss-rinex
+  - streamer:
+      tag: str_gnss_eph_file
+      type: post-file
+      path: /data/0428/base.nav
+      burst_load: true
+      format:
+        type: gnss-rinex
+  # - streamer:
+  #     tag: str_dcb_file
+  #     type: post-file
+  #     path: <gici-root-directory>/option/CAS0MGXRAP_20221580000_01D_01D_DCB.BSX
+  #     burst_load: true
+  #     format:
+  #       type: dcb-file
+  - streamer:
+      tag: str_imu_file
+      type: post-file
+      path: /data/0428/imu.bin
+      format:
+        type: imu-pack
+  - streamer:
+      tag: str_camera_file
+      type: post-file
+      path: /data/0428/left.bin
+      buffer_length: 230912  # 640 * 360 + 512 
+      format:
+        type: image-pack
+        width: 640
+        height: 360
+
+  - streamer:
+      tag: str_rrr_solution_file
+      input_tags: [fmt_rrr_solution_file]
+      type: file
+      path: /workspace/output/0428/0428_rtk_rrr.txt
+      enable_time_tag: false
+
+  # - streamer:
+  #     tag: str_solution
+  #     type: ros
+  #     topic_name: solution
+  #     queue_size: 5
+  #     io: output
+  #     format: pose_stamped
+  # - streamer:
+  #     tag: str_solution_odometry
+  #     type: ros
+  #     topic_name: solution_odometry
+  #     queue_size: 10
+  #     io: output
+  #     format: odometry
+  #     subframe_id: Body
+  # - streamer:
+  #     tag: str_solution_path
+  #     type: ros
+  #     topic_name: solution_path
+  #     queue_size: 100
+  #     io: output
+  #     format: path
+  # - streamer:
+  #     tag: str_featured_image
+  #     type: ros
+  #     topic_name: featured_image
+  #     queue_size: 3
+  #     io: output
+  #     format: image
+  # - streamer:
+  #     tag: str_landmarks
+  #     type: ros
+  #     topic_name: landmarks
+  #     queue_size: 3
+  #     marker_scale: 0.3
+  #     io: output
+  #     format: marker
+
+  formators:
+  - formator:
+      io: output
+      tag: fmt_rrr_solution_file
+      type: nmea 
+      use_esa: true
+      use_esd: true
+      talker_id: GP
+
+  replay:
+    enable: true
+    start_offset: 0.0
+
+estimate:
+- estimator:
+    tag: est_gnss_imu_camera_rrr
+    type: rtk_imu_camera_rrr
+    input_tags: [str_gnss_rov_file, str_gnss_ref_file, str_gnss_eph_file, str_imu_file, str_camera_file]
+    str_gnss_rov_file_roles: [rover]
+    str_gnss_ref_file_roles: [reference]
+    str_gnss_eph_file_roles: [ephemeris]
+    #str_dcb_file_roles: [code_bias]
+    str_imu_file_roles: [major]
+    str_camera_file_roles: [mono]
+    output_tags: [fmt_rrr_solution_file]
+    # output_tags: [fmt_rrr_solution_file,　str_solution, str_solution_odometry, str_solution_path, str_featured_image, str_landmarks]
+    output_align_tag: str_gnss_rov_file
+    output_downsample_rate: 1
+    compute_covariance: false
+    enable_input_align: true
+    input_align_latency: 1.0
+    rtk_imu_camera_rrr_options:
+      max_keyframes: 1
+      min_yaw_std_init_visual: 0.5
+    rtk_options:
+      use_ambiguity_resolution: true
+    gnss_estimator_base_options:
+      use_outlier_rejection: true
+      reject_one_outlier_once: false
+      max_pesudorange_error: 4.0          
+      max_phaserange_error: 0.06         
+      max_doppler_error: 0.5
+      gnss_common:
+        min_elevation: 12.0
+        min_SNR: [35.0, 30.0]
+    gnss_loose_estimator_base_options:
+    visual_estimator_base_options:
+      feature_error_std: 10.0
+      stable_feature_error_std: 1.0
+      min_observation_stable: 20
+      landmark_outlier_rejection_threshold: 2.0
+    imu_estimator_base_options:
+      imu_parameters:
+        sigma_bg: 0.1
+        sigma_ba: 5
+        sigma_g_c: 4.538e-05
+        sigma_a_c: 0.0011768
+        sigma_gw_c: 4.2e-5
+        sigma_aw_c: 1.4e-4
+        rate: 200
+        #delay_imu_cam: 
+      body_to_imu_rotation: [180.0, 0.0, 90.0]
+      body_to_imu_rotation_std: 5.0
+      car_motion: true
+      car_motion_min_velocity: 3.0
+      car_motion_max_anguler_velocity: 5.0
+    estimator_base_options:
+      max_iteration: 5
+      num_threads: 4
+      max_solver_time: 0.03
+      verbose_output: true
+      solver_type: dense_schur
+      trust_region_strategy_type: dogleg
+    ambiguity_resolution_options:
+      system_exclude: [R]
+      min_percentage_fixation_uwl: 1.0
+      min_percentage_fixation_wl: 0.9
+      min_percentage_fixation_nl: 0.9
+      ratio: 2.0
+    gnss_imu_initializer_options:
+      max_iteration: 30
+      num_threads: 4
+      max_solver_time: 0.5
+      gnss_extrinsics: [-0.125, 0.0, -0.475]
+      gnss_extrinsics_initial_std: [0.1, 0.1, 0.1]
+      time_window_length_slow_motion: 0.05
+      time_window_length_dynamic_motion: 0.5
+      min_acceleration: 0.5
+    feature_handler_options:
+      max_features_per_frame: 100
+      #max_n_kfs: 30
+      kfselect_min_numkfs: 20
+      kfselect_min_disparity: 15.0
+      kfselect_min_dist_metric: 1.0
+      kfselect_min_angle: 5.0  
+      kfselect_min_dt: 5
+      detector:
+        cell_size: 40
+      initialization:
+      camera_parameters:
+        label: "zed2i"
+        cameras:
+        - camera:
+            label: cam0
+            image_width: 640
+            image_height: 360
+            type: pinhole
+            intrinsics:
+              cols: 1
+              rows: 4
+              data: [259.9092356353167, 260.14003276482254, 318.3514701252435, 179.63308637057386]
+            distortion:
+              type: radial-tangential  
+              parameters:
+                cols: 1
+                rows: 4
+                data: [-0.07135908467922536, 0.0300637146927116, 2.065101181549069e-05, 0.0016917800975149563]
+            #mask: <gici-root-directory>/option/gici-mask.png
+          T_B_C:
+            cols: 4
+            rows: 4
+            data: [-0.01638205, -0.02600326, 0.99952762, 0.08201354,
+                    0.99968814, -0.01927007, 0.01588336, -0.10372478,
+                    0.01884794,  0.99947611, 0.02631084, 0.00438544,
+                    0.0,         0.0,         0.0,         1.0]
+
+logging:
+  enable: true
+  min_log_level: 0
+  log_to_stderr: false
+  file_directory: /workspace/logs/

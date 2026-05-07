@@ -1,0 +1,203 @@
+stream:
+  streamers:
+  - streamer: 
+      tag: str_gnss_rov
+      type: post-file
+      path: /workspace/data/0313/rover.obs
+      format:
+        type: gnss-rinex
+  - streamer: 
+      tag: str_gnss_ref
+      type: post-file
+      path: /workspace/data/0313/base.obs
+      format:
+        type: gnss-rinex
+  - streamer: 
+      tag: str_gnss_eph
+      type: post-file
+      path: /workspace/data/0313/base.nav
+      format:
+        type: gnss-rinex
+  # - streamer:
+  #     tag: str_imu
+  #     type: post-file
+  #     path: /workspace/data/0313/imu_zed.bin
+  #     format:
+  #       type: imu-pack
+  # - streamer:
+  #     tag: str_camera_left
+  #     type: post-file
+  #     path: /workspace/data/0313/zed2i/imagepack_left.bin
+  #     buffer_length: 253184  # 672 * 376 + 512 
+  #     format:
+  #       type: image-pack
+  #       width: 672
+  #       height: 376
+  - streamer:
+      tag: str_spp_solution_file
+      input_tags: [fmt_spp_solution_file]
+      type: file
+      path: /workspace/output/0313/dgnss.txt
+      enable_time_tag: false
+  # - streamer:
+  #     tag: str_spp_lc_solution_file
+  #     input_tags: [fmt_spp_lc_solution_file]
+  #     type: file
+  #     path: /workspace/output/0313/dgnss_srr_zed.txt
+  #     enable_time_tag: false
+  
+  formators:
+    # - formator:
+    #     io: input
+    #     tag: fmt_gnss_rov
+    #     type: gnss-raw
+    #     sub_type: ublox
+    # - formator:
+    #     io: input
+    #     tag: fmt_gnss_eph
+    #     type: gnss-raw
+    #     sub_type: ublox
+    - formator:
+        io: output
+        tag: fmt_spp_solution_file
+        type: nmea
+        use_esa: true
+        use_esd: true
+        use_rmc: true
+        talked_id: GP
+    # - formator:
+    #     io: output
+    #     tag: fmt_spp_lc_solution_file
+    #     type: nmea
+    #     use_esa: true
+    #     use_esd: true
+    #     use_rmc: true
+    #     talked_id: GP
+
+estimate:
+- estimator:
+    tag: est_dgnss
+    type: dgnss
+    input_tags: [str_gnss_rov, str_gnss_ref, str_gnss_eph]
+    str_gnss_rov_roles: [rover]
+    str_gnss_ref_roles: [reference]
+    str_gnss_eph_roles: [ephemeris]
+    output_tags: [fmt_spp_solution_file]
+    output_align_tag: str_gnss_rov
+    compute_covariance: true
+    dgnss_options:
+      estimate_velocity: true
+      use_dual_frequency: false
+    gnss_estimator_base_options:
+      gnss_common:
+        min_elevation: 12.0
+        min_SNR: [35.0, 30.0]
+      use_outlier_rejection: true
+      max_pesudorange_error: 4.0
+    estimator_base_options:
+      max_iteration: 10
+      num_threads: 2
+      max_solver_time: 0.05
+      verbose_output: true
+      solver_type: dense_schur
+      trust_region_strategy_type: dogleg
+# - estimator:
+#     tag: est_gnss_imu_camera_srr
+#     type: gnss_imu_camera_srr
+#     input_tags: [str_camera_left, str_imu, est_dgnss]
+#     str_camera_left_roles: [mono]
+#     str_imu_roles: [major]
+#     est_dgnss_roles: [position]
+#     output_tags: [fmt_spp_lc_solution_file]
+#     output_align_tag: est_dgnss
+#     output_downsample_rate: 1           
+#     compute_covariance: true
+#     enable_input_align: true
+#     input_align_latency: 0.1
+#     enable_backend_data_sparsify: true    
+#     pending_num_threshold: 5
+#     gnss_imu_camera_srr_options:
+#       max_keyframes: 10               
+#       min_yaw_std_init_visual: 5.0
+#     gnss_loose_estimator_base_options:
+#       max_position_error: 30.0
+#     visual_estimator_base_options:
+#       feature_error_std: 10.0
+#       stable_feature_error_std: 1.0
+#       min_observation_stable: 20
+#       landmark_outlier_rejection_threshold: 4.0
+#     imu_estimator_base_options:
+#       imu_parameters:
+#         a_max: 98.065
+#         g_max: 7.854
+#         sigma_bg: 0.1
+#         sigma_ba: 5
+#         sigma_g_c: 4.538e-05
+#         sigma_a_c: 0.0011768
+#         sigma_gw_c: 4.2e-5
+#         sigma_aw_c: 1.4e-4
+#         rate: 100
+#       car_motion: true
+#       body_to_imu_rotation: [0.0, 90.0, 0.0] # zed imu
+#       #body_to_imu_rotation_std: 5.0
+#       car_motion_min_velocity: 0.05
+#       # car_motion_max_anguler_velocity: 5.0
+#     estimator_base_options:              
+#       max_iteration: 5
+#       num_threads: 4     
+#       max_solver_time: 0.02
+#       verbose_output: true
+#       solver_type: dense_schur
+#       trust_region_strategy_type: dogleg
+#     gnss_imu_initializer_options:
+#       max_iteration: 30
+#       num_threads: 4
+#       max_solver_time: 0.5
+#       gnss_extrinsics: [-0.609, 0.199, -0.449]
+#       gnss_extrinsics_initial_std: [0.05, 0.05, 0.05]
+#       time_window_length_slow_motion: 0.05
+#       time_window_length_dynamic_motion: 0.5
+#       min_acceleration: 0.5
+#     feature_handler_options:
+#       max_features_per_frame: 100
+#       max_n_kfs: 30
+#       kfselect_min_numkfs: 30
+#       kfselect_min_disparity: 5.0
+#       kfselect_min_dist_metric: 0.5
+#       kfselect_min_angle: 5.0  
+#       kfselect_min_dt: 1.0
+#       detector:
+#         cell_size: 25            
+#       initialization:
+#       camera_parameters:              
+#         label: "zed2i"
+#         cameras:
+#         - camera:
+#             label: cam0
+#             image_width: 672
+#             image_height: 376
+#             type: pinhole
+#             intrinsics:
+#               cols: 1
+#               rows: 4
+#               data: [252.2446058394716, 253.10238026894865, 337.9489109416959, 193.39865750655622]
+#             distortion:
+#               type: radial-tangential  
+#               parameters:
+#                 cols: 1
+#                 rows: 4
+#                 data: [-0.04247970382397366, 0.005137920024135728, -0.000814775681171883, 0.0010649786811543127]
+#           # Transform of camera in body (IMU) frame
+#           T_B_C:
+#             cols: 4
+#             rows: 4
+#             data: [9.99812000e-01,  1.79270000e-02,  -7.41600000e-03 ,  -2.30676074e-02,
+#                    -1.79850000e-02,  9.99808000e-01,  -7.79900000e-03, 6.16112439e-04,
+#                    7.27500000e-03,  7.93100000e-03,  9.99942000e-01,  1.83383624e-03,
+#                     0.00000000e+00,   0.00000000e+00,   0.00000000e+00,  1.00000000e+00]
+
+logging:
+  enable: true
+  min_log_level: 0
+  log_to_stderr: false
+  file_directory: /workspace/logs/

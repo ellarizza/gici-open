@@ -208,6 +208,32 @@ imagepack_to_tum/fast:
 .PHONY : imagepack_to_tum/fast
 
 #=============================================================================
+# Target rules for targets named tum_to_imagepack
+
+# Build rule for target.
+tum_to_imagepack: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 tum_to_imagepack
+.PHONY : tum_to_imagepack
+
+# fast build rule for target.
+tum_to_imagepack/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/build
+.PHONY : tum_to_imagepack/fast
+
+#=============================================================================
+# Target rules for targets named text_to_imupack
+
+# Build rule for target.
+text_to_imupack: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 text_to_imupack
+.PHONY : text_to_imupack
+
+# fast build rule for target.
+text_to_imupack/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/build
+.PHONY : text_to_imupack/fast
+
+#=============================================================================
 # Target rules for targets named rtklib
 
 # Build rule for target.
@@ -418,12 +444,61 @@ src/nmea_to_tum.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nmea_to_tum.dir/build.make CMakeFiles/nmea_to_tum.dir/src/nmea_to_tum.cpp.s
 .PHONY : src/nmea_to_tum.cpp.s
 
+src/text_to_imupack.o: src/text_to_imupack.cpp.o
+.PHONY : src/text_to_imupack.o
+
+# target to build an object file
+src/text_to_imupack.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/src/text_to_imupack.cpp.o
+.PHONY : src/text_to_imupack.cpp.o
+
+src/text_to_imupack.i: src/text_to_imupack.cpp.i
+.PHONY : src/text_to_imupack.i
+
+# target to preprocess a source file
+src/text_to_imupack.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/src/text_to_imupack.cpp.i
+.PHONY : src/text_to_imupack.cpp.i
+
+src/text_to_imupack.s: src/text_to_imupack.cpp.s
+.PHONY : src/text_to_imupack.s
+
+# target to generate assembly for a file
+src/text_to_imupack.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/src/text_to_imupack.cpp.s
+.PHONY : src/text_to_imupack.cpp.s
+
+src/tum_to_imagepack.o: src/tum_to_imagepack.cpp.o
+.PHONY : src/tum_to_imagepack.o
+
+# target to build an object file
+src/tum_to_imagepack.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/src/tum_to_imagepack.cpp.o
+.PHONY : src/tum_to_imagepack.cpp.o
+
+src/tum_to_imagepack.i: src/tum_to_imagepack.cpp.i
+.PHONY : src/tum_to_imagepack.i
+
+# target to preprocess a source file
+src/tum_to_imagepack.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/src/tum_to_imagepack.cpp.i
+.PHONY : src/tum_to_imagepack.cpp.i
+
+src/tum_to_imagepack.s: src/tum_to_imagepack.cpp.s
+.PHONY : src/tum_to_imagepack.s
+
+# target to generate assembly for a file
+src/tum_to_imagepack.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/src/tum_to_imagepack.cpp.s
+.PHONY : src/tum_to_imagepack.cpp.s
+
 workspace/src/stream/format_image.o: workspace/src/stream/format_image.c.o
 .PHONY : workspace/src/stream/format_image.o
 
 # target to build an object file
 workspace/src/stream/format_image.c.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imagepack_to_tum.dir/build.make CMakeFiles/imagepack_to_tum.dir/workspace/src/stream/format_image.c.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/workspace/src/stream/format_image.c.o
 .PHONY : workspace/src/stream/format_image.c.o
 
 workspace/src/stream/format_image.i: workspace/src/stream/format_image.c.i
@@ -432,6 +507,7 @@ workspace/src/stream/format_image.i: workspace/src/stream/format_image.c.i
 # target to preprocess a source file
 workspace/src/stream/format_image.c.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imagepack_to_tum.dir/build.make CMakeFiles/imagepack_to_tum.dir/workspace/src/stream/format_image.c.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/workspace/src/stream/format_image.c.i
 .PHONY : workspace/src/stream/format_image.c.i
 
 workspace/src/stream/format_image.s: workspace/src/stream/format_image.c.s
@@ -440,6 +516,7 @@ workspace/src/stream/format_image.s: workspace/src/stream/format_image.c.s
 # target to generate assembly for a file
 workspace/src/stream/format_image.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imagepack_to_tum.dir/build.make CMakeFiles/imagepack_to_tum.dir/workspace/src/stream/format_image.c.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/workspace/src/stream/format_image.c.s
 .PHONY : workspace/src/stream/format_image.c.s
 
 workspace/src/stream/format_imu.o: workspace/src/stream/format_imu.c.o
@@ -449,6 +526,7 @@ workspace/src/stream/format_imu.o: workspace/src/stream/format_imu.c.o
 workspace/src/stream/format_imu.c.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imupack_to_imr.dir/build.make CMakeFiles/imupack_to_imr.dir/workspace/src/stream/format_imu.c.o
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imupack_to_text.dir/build.make CMakeFiles/imupack_to_text.dir/workspace/src/stream/format_imu.c.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/workspace/src/stream/format_imu.c.o
 .PHONY : workspace/src/stream/format_imu.c.o
 
 workspace/src/stream/format_imu.i: workspace/src/stream/format_imu.c.i
@@ -458,6 +536,7 @@ workspace/src/stream/format_imu.i: workspace/src/stream/format_imu.c.i
 workspace/src/stream/format_imu.c.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imupack_to_imr.dir/build.make CMakeFiles/imupack_to_imr.dir/workspace/src/stream/format_imu.c.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imupack_to_text.dir/build.make CMakeFiles/imupack_to_text.dir/workspace/src/stream/format_imu.c.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/workspace/src/stream/format_imu.c.i
 .PHONY : workspace/src/stream/format_imu.c.i
 
 workspace/src/stream/format_imu.s: workspace/src/stream/format_imu.c.s
@@ -467,6 +546,7 @@ workspace/src/stream/format_imu.s: workspace/src/stream/format_imu.c.s
 workspace/src/stream/format_imu.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imupack_to_imr.dir/build.make CMakeFiles/imupack_to_imr.dir/workspace/src/stream/format_imu.c.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imupack_to_text.dir/build.make CMakeFiles/imupack_to_text.dir/workspace/src/stream/format_imu.c.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/workspace/src/stream/format_imu.c.s
 .PHONY : workspace/src/stream/format_imu.c.s
 
 # Help Target
@@ -485,6 +565,8 @@ help:
 	@echo "... nmea_to_ie"
 	@echo "... nmea_to_tum"
 	@echo "... rtklib"
+	@echo "... text_to_imupack"
+	@echo "... tum_to_imagepack"
 	@echo "... src/ie_to_nmea.o"
 	@echo "... src/ie_to_nmea.i"
 	@echo "... src/ie_to_nmea.s"
@@ -509,6 +591,12 @@ help:
 	@echo "... src/nmea_to_tum.o"
 	@echo "... src/nmea_to_tum.i"
 	@echo "... src/nmea_to_tum.s"
+	@echo "... src/text_to_imupack.o"
+	@echo "... src/text_to_imupack.i"
+	@echo "... src/text_to_imupack.s"
+	@echo "... src/tum_to_imagepack.o"
+	@echo "... src/tum_to_imagepack.i"
+	@echo "... src/tum_to_imagepack.s"
 	@echo "... workspace/src/stream/format_image.o"
 	@echo "... workspace/src/stream/format_image.i"
 	@echo "... workspace/src/stream/format_image.s"

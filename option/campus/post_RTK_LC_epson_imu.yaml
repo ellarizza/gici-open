@@ -1,0 +1,175 @@
+stream:
+  streamers:
+  - streamer: 
+      tag: str_gnss_rov
+      type: post-file
+      path: /workspace/data/0313/rover.obs
+      format:
+        type: gnss-rinex
+  - streamer: 
+      tag: str_gnss_ref
+      type: post-file
+      path: /workspace/data/0313/base.obs
+      format:
+        type: gnss-rinex
+  - streamer: 
+      tag: str_gnss_eph
+      type: post-file
+      path: /workspace/data/0313/base.nav
+      format:
+        type: gnss-rinex
+  - streamer:
+      tag: str_imu
+      type: post-file
+      path: /workspace/data/0313/imu.bin
+      format:
+        type: imu-pack
+  - streamer:
+      tag: str_rtk_solution_file
+      input_tags: [fmt_rtk_solution_file]
+      type: file
+      path: /workspace/output/0313/rtk.txt
+      enable_time_tag: false
+  - streamer:
+      tag: str_rtk_lc_solution_file
+      input_tags: [fmt_rtk_lc_solution_file]
+      type: file
+      path: /workspace/output/0313/rtk_lc_epson.txt
+      enable_time_tag: false
+  
+  formators:
+    # - formator:
+    #     io: input
+    #     tag: fmt_gnss_rov
+    #     type: gnss-raw
+    #     sub_type: ublox
+    # - formator:
+    #     io: input
+    #     tag: fmt_gnss_eph
+    #     type: gnss-raw
+    #     sub_type: ublox
+    - formator:
+        io: output
+        tag: fmt_rtk_solution_file
+        type: nmea
+        use_esa: true
+        use_esd: true
+        use_rmc: false
+        talked_id: GP
+    - formator:
+        io: output
+        tag: fmt_rtk_lc_solution_file
+        type: nmea
+        use_esa: true
+        use_esd: true
+        use_rmc: false
+        talked_id: GP
+
+estimate:
+- estimator:
+    tag: est_rtk
+    type: rtk
+    input_tags: [str_gnss_rov, str_gnss_ref, str_gnss_eph]
+    str_gnss_rov_roles: [rover]
+    str_gnss_eph_roles: [ephemeris]
+    str_gnss_ref_roles: [reference]
+    output_tags: [fmt_rtk_solution_file]
+    output_align_tag: str_gnss_rov
+    compute_covariance: true
+    rtk_options:
+      max_window_length: 3
+      use_ambiguity_resolution: true
+      estimate_velocity: true
+    gnss_estimator_base_options:
+      gnss_common:
+        min_elevation: 12.0        
+        min_SNR: [33.0, 33.0]
+        system_exclude: [R]
+        code_exclude: []
+        mw_slip_thres: 0.5
+        gf_slip_thres: 0.05
+        gf_sd_slip_thres: 0.05
+      use_outlier_rejection: false
+      reject_one_outlier_once: false
+      max_pesudorange_error: 4.0        
+      max_phaserange_error: 0.06         
+      max_doppler_error: 0.5
+    estimator_base_options:
+      max_iteration: 5
+      num_threads: 2
+      max_solver_time: 0.02
+      verbose_output: false
+      solver_type: dense_schur
+      trust_region_strategy_type: dogleg
+    ambiguity_resolution_options:
+      system_exclude: [R]
+      min_percentage_fixation_uwl: 1.0
+      min_percentage_fixation_wl: 0.9
+      min_percentage_fixation_nl: 0.9
+      ratio: 3.0
+- estimator:
+    tag: est_gnss_imu_lc
+    type: gnss_imu_lc
+    input_tags: [str_imu, est_rtk]
+    str_imu_roles: [major]
+    est_rtk_roles: [position]
+    output_tags: [fmt_rtk_lc_solution_file]
+    output_align_tag: est_rtk
+    output_downsample_rate: 1
+    compute_covariance: true
+    enable_input_align: true
+    input_align_latency: 0.2
+    #enable_backend_data_sparsify: true
+    pending_num_threshold: 5
+    gnss_imu_lc_options:
+      max_window_length: 3
+    gnss_loose_estimator_base_options:
+      max_position_error: 10.0
+    imu_estimator_base_options:
+      imu_parameters:
+        a_max: 98.065
+        g_max: 7.854
+        sigma_bg: 0.1
+        sigma_ba: 5
+        sigma_g_c: 4.538e-05
+        sigma_a_c: 0.0011768
+        sigma_gw_c: 4.2e-5
+        sigma_aw_c: 1.4e-4
+        rate: 100
+      car_motion: true
+      body_to_imu_rotation: [180, 0.0, 90.0] #epson imu
+      #body_to_imu_rotation: [0.0, 90.0, 0.0] # zed imu
+      #body_to_imu_rotation_std: 5.0
+      car_motion_min_velocity: 0.05
+      # car_motion_max_anguler_velocity: 5.0
+      use_zupt: true
+      zupt_duration: 0.5  # Actually disable ZUPT (the code checks this, not use_zupt!)
+      # zupt_max_acc_std: 0.5
+      # zupt_max_gyro_std: 0.5
+      # zupt_max_gyro_median: 0.5
+      zupt_sigma_zero_velocity: 0.2
+    estimator_base_options:
+      max_iteration: 5
+      num_threads: 4
+      max_solver_time: 0.05
+      verbose_output: true
+      solver_type: dense_schur
+      trust_region_strategy_type: dogleg
+      log_intermediate_data: true
+      log_intermediate_data_directory: /worskspace/logs/intermediate/
+    gnss_imu_initializer_options:
+      max_iteration: 30
+      num_threads: 4
+      max_solver_time: 0.5
+      gnss_extrinsics: [-0.236, -0.227, -0.609] #lever arm from epson imu
+      #gnss_extrinsics: [-0.609, 0.199, -0.449]
+      gnss_extrinsics_initial_std: [0.05, 0.05, 0.05]
+      time_window_length_slow_motion: 1.0
+      time_window_length_dynamic_motion: 2.0
+      min_acceleration: 0.02
+
+logging:
+  enable: true
+  min_log_level: 0
+  log_to_stderr: false
+  file_directory: /workspace/logs/

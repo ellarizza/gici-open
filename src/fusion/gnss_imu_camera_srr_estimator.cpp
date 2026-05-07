@@ -158,6 +158,7 @@ bool GnssImuCameraSrrEstimator::addImageMeasurementAndState(
       FramePtr& cam_frame = curFrameBundle()->frames_.at(cam_idx);
       camera_extrinsics_ids_[cam_idx] = addCameraExtrinsicsParameterBlock(bundle_id,
                                     cam_frame->T_imu_cam(), cam_idx);
+      //std::cout << "T_imu_cam: " << cam_frame->T_imu_cam() << "\n";
       addCameraExtrinsicsResidualBlock(camera_extrinsics_ids_[cam_idx],
         cam_frame->T_imu_cam(),
         visual_base_options_.camera_extrinsics_initial_std.head<3>(),
@@ -204,6 +205,10 @@ bool GnssImuCameraSrrEstimator::visualInitialization(const FrameBundlePtr& frame
   if (init_keyframes_.size() < 2) return false;
   // check if GNSS/IMU estimator fully converged
   double std_yaw = sqrt(computeAndGetCovariance(lastState())(5, 5));
+  // LOG(INFO) << "Visual init: std_yaw = " << std_yaw*R2D << " deg" <<
+  //              ", threshold = " << srr_options_.min_yaw_std_init_visual <<
+  //              " deg" <<
+  //              ", init_keyframes = " << init_keyframes_.size();
   if (std_yaw > srr_options_.min_yaw_std_init_visual * D2R) return false;
   // set poses
   std::vector<SpeedAndBias> speed_and_biases;

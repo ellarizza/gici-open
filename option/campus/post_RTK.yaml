@@ -3,26 +3,26 @@ stream:
   - streamer: 
       tag: str_gnss_rov
       type: post-file
-      path: /workspace/data/0219/rover.obs
+      path: /workspace/data/0313/rover.obs
       format:
         type: gnss-rinex
   - streamer: 
       tag: str_gnss_ref
       type: post-file
-      path: /workspace/data/0219/base.obs
+      path: /workspace/data/0313/base.obs
       format:
         type: gnss-rinex
   - streamer: 
       tag: str_gnss_eph
       type: post-file
-      path: /workspace/data/0219/base.nav
+      path: /workspace/data/0313/base.nav
       format:
         type: gnss-rinex
   - streamer:
       tag: str_rtk_solution_file
       input_tags: [fmt_rtk_solution_file]
       type: file
-      path: /workspace/output/0219/rtk.txt
+      path: /workspace/output/0313/rtk.txt
       enable_time_tag: false
   
   formators:

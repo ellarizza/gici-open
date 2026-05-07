@@ -3,32 +3,32 @@ stream:
   - streamer: 
       tag: str_gnss_rov
       type: post-file
-      path: /workspace/data/0219/rover.obs
+      path: /workspace/data/0313/rover.obs
       format:
         type: gnss-rinex
   - streamer: 
       tag: str_gnss_eph
       type: post-file
-      path: /workspace/data/0219/base.nav
+      path: /workspace/data/0313/base.nav
       format:
         type: gnss-rinex
   - streamer:
       tag: str_imu
       type: post-file
-      path: /workspace/data/0219/imu.bin
+      path: /workspace/data/0313/imu.bin
       format:
         type: imu-pack
   - streamer:
       tag: str_spp_solution_file
       input_tags: [fmt_spp_solution_file]
       type: file
-      path: /workspace/output/0219/spp.txt
+      path: /workspace/output/0313/spp.txt
       enable_time_tag: false
   - streamer:
       tag: str_spp_lc_solution_file
       input_tags: [fmt_spp_lc_solution_file]
       type: file
-      path: /workspace/output/0219/spp_lc.txt
+      path: /workspace/output/0313/spp_lc_epson.txt
       enable_time_tag: false
   
   formators:
@@ -38,6 +38,7 @@ stream:
         type: nmea
         use_esa: true
         use_esd: true
+        use_rmc: false
         
     - formator:
         io: output
@@ -45,6 +46,7 @@ stream:
         type: nmea 
         use_esa: true
         use_esd: true
+        use_rmc: false
         
   # replay:
   #   enable: true
@@ -85,16 +87,16 @@ estimate:
     est_spp_roles: [position_and_velocity]
     output_tags: [fmt_spp_lc_solution_file]
     output_align_tag: est_spp
-    #output_downsample_rate: 20
-    compute_covariance: false
+    output_downsample_rate: 1
+    compute_covariance: true
     enable_input_align: true
-    input_align_latency: 0.0
+    input_align_latency: 0.2
     #enable_backend_data_sparsify: true
     pending_num_threshold: 5
     gnss_imu_lc_options:
-      max_window_length: 10
+      max_window_length: 3
     gnss_loose_estimator_base_options:
-      max_position_error: 20.0
+      max_position_error: 30.0
     imu_estimator_base_options:
       imu_parameters:
         a_max: 98.065
@@ -107,15 +109,16 @@ estimate:
         sigma_aw_c: 1.4e-4
         rate: 100
       car_motion: true
-      body_to_imu_rotation: [-180, 0.0, 90.0]
+      body_to_imu_rotation: [180.0, 0.0, 90.0] #epson
+      #body_to_imu_rotation: [0, 90.0, 0.0] # zed imu
       #body_to_imu_rotation_std: 5.0
-      car_motion_min_velocity: 0.1
-      # car_motion_max_anguler_velocity: 5.0
+      car_motion_min_velocity: 0.05
+      car_motion_max_anguler_velocity: 0.1
       use_zupt: true
       zupt_duration: 0.5  # Actually disable ZUPT (the code checks this, not use_zupt!)
-      zupt_max_acc_std: 0.5
-      zupt_max_gyro_std: 0.5
-      zupt_max_gyro_median: 0.5
+      # zupt_max_acc_std: 0.5
+      # zupt_max_gyro_std: 0.5
+      # zupt_max_gyro_median: 0.5
       zupt_sigma_zero_velocity: 0.2
     estimator_base_options:
       max_iteration: 5
@@ -130,7 +133,8 @@ estimate:
       max_iteration: 30
       num_threads: 4
       max_solver_time: 0.5
-      gnss_extrinsics: [0.02, -0.15, 0]
+      gnss_extrinsics: [-0.236, -0.227, -0.609] #epson imu
+      #gnss_extrinsics: [-0.609, 0.199, -0.449] # zed imu
       gnss_extrinsics_initial_std: [0.05, 0.05, 0.05]
       time_window_length_slow_motion: 1.0
       time_window_length_dynamic_motion: 2.0
@@ -140,5 +144,5 @@ estimate:
 logging:
   enable: true
   min_log_level: 0
-  log_to_stderr: true
+  log_to_stderr: false
   file_directory: /workspace/logs/

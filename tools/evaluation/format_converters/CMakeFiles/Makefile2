@@ -70,6 +70,8 @@ all: CMakeFiles/imupack_to_imr.dir/all
 all: CMakeFiles/imr_to_text.dir/all
 all: CMakeFiles/imupack_to_text.dir/all
 all: CMakeFiles/imagepack_to_tum.dir/all
+all: CMakeFiles/tum_to_imagepack.dir/all
+all: CMakeFiles/text_to_imupack.dir/all
 all: rtklib.out/all
 .PHONY : all
 
@@ -85,6 +87,8 @@ clean: CMakeFiles/imupack_to_imr.dir/clean
 clean: CMakeFiles/imr_to_text.dir/clean
 clean: CMakeFiles/imupack_to_text.dir/clean
 clean: CMakeFiles/imagepack_to_tum.dir/clean
+clean: CMakeFiles/tum_to_imagepack.dir/clean
+clean: CMakeFiles/text_to_imupack.dir/clean
 clean: rtklib.out/clean
 .PHONY : clean
 
@@ -284,6 +288,58 @@ imagepack_to_tum: CMakeFiles/imagepack_to_tum.dir/rule
 CMakeFiles/imagepack_to_tum.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/imagepack_to_tum.dir/build.make CMakeFiles/imagepack_to_tum.dir/clean
 .PHONY : CMakeFiles/imagepack_to_tum.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/tum_to_imagepack.dir
+
+# All Build rule for target.
+CMakeFiles/tum_to_imagepack.dir/all: rtklib.out/CMakeFiles/rtklib.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/workspace/tools/evaluation/format_converters/CMakeFiles --progress-num=66,67,68 "Built target tum_to_imagepack"
+.PHONY : CMakeFiles/tum_to_imagepack.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/tum_to_imagepack.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/tools/evaluation/format_converters/CMakeFiles 45
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/tum_to_imagepack.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/tools/evaluation/format_converters/CMakeFiles 0
+.PHONY : CMakeFiles/tum_to_imagepack.dir/rule
+
+# Convenience name for target.
+tum_to_imagepack: CMakeFiles/tum_to_imagepack.dir/rule
+.PHONY : tum_to_imagepack
+
+# clean rule for target.
+CMakeFiles/tum_to_imagepack.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/tum_to_imagepack.dir/build.make CMakeFiles/tum_to_imagepack.dir/clean
+.PHONY : CMakeFiles/tum_to_imagepack.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/text_to_imupack.dir
+
+# All Build rule for target.
+CMakeFiles/text_to_imupack.dir/all: rtklib.out/CMakeFiles/rtklib.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/workspace/tools/evaluation/format_converters/CMakeFiles --progress-num=63,64,65 "Built target text_to_imupack"
+.PHONY : CMakeFiles/text_to_imupack.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/text_to_imupack.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/tools/evaluation/format_converters/CMakeFiles 45
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/text_to_imupack.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /workspace/tools/evaluation/format_converters/CMakeFiles 0
+.PHONY : CMakeFiles/text_to_imupack.dir/rule
+
+# Convenience name for target.
+text_to_imupack: CMakeFiles/text_to_imupack.dir/rule
+.PHONY : text_to_imupack
+
+# clean rule for target.
+CMakeFiles/text_to_imupack.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/text_to_imupack.dir/build.make CMakeFiles/text_to_imupack.dir/clean
+.PHONY : CMakeFiles/text_to_imupack.dir/clean
 
 #=============================================================================
 # Target rules for target rtklib.out/CMakeFiles/rtklib.dir

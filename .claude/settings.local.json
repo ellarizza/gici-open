@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(LOG=/workspace/logs/gici.ellarizza.root.log.INFO.20260323-042819.3476523 wc -l $LOG __NEW_LINE_26d0af6ef3732c2c__ echo \"=== Sensor type distribution ===\" grep \"Sensor type\" $LOG)",
+      "Read(//workspace/**)"
+    ]
+  }
+}

@@ -18,6 +18,7 @@ stream:
       path: /data/0428/base.nav
       format:
         type: gnss-rinex
+      burst_load: true
   - streamer:
       tag: str_imu
       type: post-file
@@ -44,7 +45,7 @@ stream:
         type: nmea
         use_esa: true
         use_esd: true
-        use_rmc: false
+        use_rmc: true
         
     - formator:
         io: output
@@ -52,7 +53,7 @@ stream:
         type: nmea 
         use_esa: true
         use_esd: true
-        use_rmc: false
+        use_rmc: true
         
   # replay:
   #   enable: true

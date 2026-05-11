@@ -10,6 +10,12 @@ cmake .. -DCMAKE_BUILD_TYPE=Release
 make -j8
 ```
 
+Docker alternative:
+```bash
+docker build -t gici .
+docker run --rm -v $(pwd):/workspace gici ./build/gici_main <config-yaml>
+```
+
 Run the main binary:
 ```bash
 ./build/gici_main <config-yaml>
@@ -45,12 +51,15 @@ EstimatorBase (one Ceres graph, one optimize() loop)
 └── VisualEstimatorBase    – keyframe poses, landmark parameter blocks, reprojection errors
 ```
 
+Raw GNSS algorithms (SPP, RTK, PPP, DGNSS) are implemented in `src/gnss/` and feed into the tight-coupling estimators via `GnssEstimatorBase`. The bundled `third_party/rtklib` provides GNSS positioning primitives; `third_party/rpg_svo` and `third_party/rpg_vikit` provide visual odometry and camera utilities; `third_party/fast` provides the FAST feature detector.
+
 Concrete classes (all in `src/fusion/`):
 
 | Class | Sensors | Coupling |
 |---|---|---|
 | `SppImuTcEstimator` | SPP + IMU | Tight |
 | `RtkImuTcEstimator` | RTK + IMU | Tight |
+| `PppImuTcEstimator` | PPP + IMU | Tight |
 | `GnssImuLcEstimator` | GNSS solution + IMU | Loose |
 | `GnssImuCameraSrrEstimator` | GNSS solution + IMU + Camera | Semi-tight (SRR) |
 | `SppImuCameraRrrEstimator` | SPP raw + IMU + Camera | Raw-raw-raw (RRR) |

@@ -8,7 +8,7 @@ stream:
       path: /data/0428/rover.obs
       format:
         type: gnss-rinex
-      latency: 0.0
+
   - streamer:
       tag: str_gnss_ref_file
       type: post-file
@@ -19,7 +19,6 @@ stream:
       tag: str_gnss_eph_file
       type: post-file
       path: /data/0428/base.nav
-      burst_load: true
       format:
         type: gnss-rinex
   # - streamer:
@@ -97,8 +96,8 @@ stream:
       type: nmea 
       use_esa: true
       use_esd: true
-      talker_id: GP
-
+      use_rmc: true
+  
   replay:
     enable: true
     start_offset: 0.0
@@ -116,13 +115,13 @@ estimate:
     str_camera_file_roles: [mono]
     output_tags: [fmt_rrr_solution_file]
     # output_tags: [fmt_rrr_solution_file,　str_solution, str_solution_odometry, str_solution_path, str_featured_image, str_landmarks]
-    output_align_tag: str_gnss_rov_file
-    output_downsample_rate: 1
+    output_align_tag: str_imu_file
+    output_downsample_rate: 20
     compute_covariance: false
     enable_input_align: true
     input_align_latency: 1.0
     rtk_imu_camera_rrr_options:
-      max_keyframes: 1
+      max_keyframes: 3
       min_yaw_std_init_visual: 0.5
     rtk_options:
       use_ambiguity_resolution: true
@@ -143,6 +142,8 @@ estimate:
       landmark_outlier_rejection_threshold: 2.0
     imu_estimator_base_options:
       imu_parameters:
+        a_max: 98.065
+        g_max: 7.854
         sigma_bg: 0.1
         sigma_ba: 5
         sigma_g_c: 4.538e-05
@@ -150,14 +151,19 @@ estimate:
         sigma_gw_c: 4.2e-5
         sigma_aw_c: 1.4e-4
         rate: 200
+        delay_imu_cam: 0.0
         #delay_imu_cam: 
       body_to_imu_rotation: [180.0, 0.0, 90.0]
       body_to_imu_rotation_std: 5.0
       car_motion: true
-      car_motion_min_velocity: 3.0
-      car_motion_max_anguler_velocity: 5.0
+      car_motion_min_velocity: 1.0
+      car_motion_max_anguler_velocity: 2.0
+      zupt_max_acc_std: 0.45
+      zupt_max_gyro_std: 0.05
+      zupt_max_gyro_median: 0.01
+      zupt_sigma_zero_velocity: 1.0e-2
     estimator_base_options:
-      max_iteration: 5
+      max_iteration: 8
       num_threads: 4
       max_solver_time: 0.03
       verbose_output: true
@@ -180,12 +186,12 @@ estimate:
       min_acceleration: 0.5
     feature_handler_options:
       max_features_per_frame: 100
-      #max_n_kfs: 30
-      kfselect_min_numkfs: 20
-      kfselect_min_disparity: 15.0
-      kfselect_min_dist_metric: 1.0
+      max_n_kfs: 100000
+      kfselect_min_numkfs: 30
+      kfselect_min_disparity: 10.0
+      kfselect_min_dist_metric: 0.5
       kfselect_min_angle: 5.0  
-      kfselect_min_dt: 5
+      kfselect_min_dt: 1.0
       detector:
         cell_size: 40
       initialization:

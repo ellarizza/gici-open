@@ -37,13 +37,13 @@ stream:
       tag: str_dgnss_solution_file
       input_tags: [fmt_dgnss_solution_file]
       type: file
-      path: /workspace/output/0428/dgnss.txt
+      path: /workspace/output/0428/dgnss_zupt_thres.txt
       enable_time_tag: false
   - streamer:
       tag: str_dgnss_srr_solution_file
       input_tags: [fmt_dgnss_srr_solution_file]
       type: file
-      path: /workspace/output/0428/dgnss_imu_camera.txt
+      path: /workspace/output/0428/dgnss_imu_camera_zupt_thres.txt
       enable_time_tag: false
   
   formators:
@@ -151,9 +151,13 @@ estimate:
         delay_imu_cam: 0.0
         #delay_imu_cam: -0.01485452717812115
       car_motion: true
-      body_to_imu_rotation: [0.0, 0.0, 0.0] #epson
+      body_to_imu_rotation: [180.0, 0.0, 90.0] #epson
       #body_to_imu_rotation_std: 5.0
       car_motion_min_velocity: 1.0
+      use_zupt: true
+      zupt_duration: 0.5  
+      zupt_sigma_zero_velocity: 0.1
+      zupt_max_acc_std: 0.3
       # car_motion_max_anguler_velocity: 5.0
     estimator_base_options:              
       max_iteration: 5

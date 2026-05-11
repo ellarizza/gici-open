@@ -540,9 +540,11 @@ void ImuDataIntegration::handleIMU(const std::string& formator_tag,
 
   // Call INS processor
   for (auto it_imu_callback : estimator_callbacks_) {
+    // initiates the constructor
     EstimatorDataCluster estimator_data(
       epoch, roles[0], formator_tag.substr(4, formator_tag.size() - 4));
-    it_imu_callback(estimator_data);
+    // adds the epoch to the data buffer
+      it_imu_callback(estimator_data);
   }
 }
 
